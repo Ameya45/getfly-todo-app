@@ -1,4 +1,4 @@
-# TaskFlow — Multi-User Personal To-Do Web App
+# docket — Multi-User Personal To-Do Web App
 
 A full-stack, multi-user personal task manager where each user registers their own account and manages a strictly private list of tasks.
 
@@ -10,7 +10,7 @@ A full-stack, multi-user personal task manager where each user registers their o
 - **Views & Filtering**: Switch between `All`, `Pending`, `Completed`, `Overdue`, and `Upcoming` views, search by title/description, and filter by priority.
 - **Progress Summary**: Live completion percentage bar with Total, Pending, Completed, and Overdue counts.
 - **Profile & Security**: View and update account name/email, and change password (requires verifying the current password before hashing the new one).
-- **Responsive UI & Dark Mode**: Clean mobile-friendly interface with persistent light/dark theme switching, plus loading, empty, and error states.
+- **Responsive UI**: Clean, mobile-friendly interface with priority strips, due-today highlights, keyboard shortcut (`N` for new task), plus loading, empty, and error states.
 - **Strict Privacy**: No admin roles, task sharing, or task assignment—every task belongs to a single user.
 
 ## Technologies
@@ -28,9 +28,9 @@ getfly-todo-app/
 │   ├── src/
 │   │   ├── api/client.js       # Fetch wrapper & endpoint helpers
 │   │   ├── components/         # Navbar, ProtectedRoute, ProgressSummary, Modals
-│   │   ├── context/            # AuthContext & ThemeContext
+│   │   ├── context/            # AuthContext
 │   │   ├── pages/              # LoginPage, RegisterPage, TasksPage, ProfilePage
-│   │   ├── styles/index.css    # Responsive styles & light/dark theme variables
+│   │   ├── styles/index.css    # Responsive styles
 │   │   ├── utils/date.js       # Local timezone date formatting & helpers
 │   │   ├── App.jsx
 │   │   └── main.jsx
