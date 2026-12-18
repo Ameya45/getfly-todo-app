@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Calendar, CheckCircle2, Edit3, Loader2, RotateCcw, Trash2, X } from 'lucide-react';
 import { tasksApi } from '../api/client';
-import { formatLocalDateTime, isTaskOverdue } from '../utils/date';
+import { formatLocalDateTime, isTaskDueToday, isTaskOverdue } from '../utils/date';
 
 export function TaskDetailModal({ taskId, initialTask, onClose, onEdit, onDelete, onToggleComplete }) {
   const [task, setTask] = useState(initialTask);
@@ -29,6 +29,7 @@ export function TaskDetailModal({ taskId, initialTask, onClose, onEdit, onDelete
   }, [taskId]);
 
   const overdue = isTaskOverdue(task);
+  const dueToday = isTaskDueToday(task);
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="task-detail-title">
@@ -60,6 +61,7 @@ export function TaskDetailModal({ taskId, initialTask, onClose, onEdit, onDelete
               <span className={`badge badge-${task.priority}`}>{task.priority}</span>
               {task.completed && <span className="badge badge-done">Completed</span>}
               {overdue && <span className="badge badge-overdue">Overdue</span>}
+              {dueToday && <span className="badge badge-today">Due today</span>}
             </div>
 
             <p style={{ margin: '0.5rem 0 1rem', whiteSpace: 'pre-wrap', color: task.description ? 'var(--text)' : 'var(--text-muted)' }}>

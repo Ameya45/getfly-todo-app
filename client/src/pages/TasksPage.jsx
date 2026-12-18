@@ -17,7 +17,7 @@ import { ConfirmModal } from '../components/ConfirmModal';
 import { ProgressSummary } from '../components/ProgressSummary';
 import { TaskDetailModal } from '../components/TaskDetailModal';
 import { TaskFormModal } from '../components/TaskFormModal';
-import { formatLocalDateTime, isTaskOverdue } from '../utils/date';
+import { formatLocalDateTime, isTaskDueToday, isTaskOverdue } from '../utils/date';
 
 const VIEW_TABS = [
   { id: 'all', label: 'All' },
@@ -83,6 +83,27 @@ export function TasksPage() {
   useEffect(() => {
     fetchSummaryTasks();
   }, [fetchSummaryTasks]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key !== 'n' && e.key !== 'N') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (formOpen || viewingTask || deletingTask) return;
+
+      const target = e.target;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+
+      e.preventDefault();
+      setEditingTask(null);
+      setFormOpen(true);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [formOpen, viewingTask, deletingTask]);
 
   const refreshAll = async () => {
     await Promise.all([fetchTasks(), fetchSummaryTasks()]);
@@ -172,9 +193,11 @@ export function TasksPage() {
             setEditingTask(null);
             setFormOpen(true);
           }}
+          title="New task (Shortcut: N)"
         >
-          <Plus size={18} />
+          <Plus size={16} />
           <span>New Task</span>
+          <kbd className="kbd" aria-hidden="true">N</kbd>
         </button>
       </div>
 
@@ -296,11 +319,12 @@ export function TasksPage() {
         <div className="task-list">
           {tasks.map((task) => {
             const overdue = isTaskOverdue(task);
+            const dueToday = isTaskDueToday(task);
             const busy = togglingId === task.id;
             return (
               <article
                 key={task.id}
-                className={`task-card ${task.completed ? 'completed' : ''} ${overdue ? 'overdue' : ''}`}
+                className={`task-card priority-${task.priority} ${task.completed ? 'completed' : ''} ${overdue ? 'overdue' : ''} ${dueToday ? 'due-today' : ''}`}
               >
                 <div className="task-main">
                   <button
@@ -312,11 +336,11 @@ export function TasksPage() {
                     title={task.completed ? 'Reopen task' : 'Mark as complete'}
                   >
                     {busy ? (
-                      <Loader2 size={22} className="spinner" />
+                      <Loader2 size={18} className="spinner" />
                     ) : task.completed ? (
-                      <CheckCircle2 size={22} />
+                      <CheckCircle2 size={18} />
                     ) : (
-                      <Circle size={22} />
+                      <Circle size={18} />
                     )}
                   </button>
 
@@ -325,13 +349,14 @@ export function TasksPage() {
                       <h3 className={`task-title ${task.completed ? 'done' : ''}`}>{task.title}</h3>
                       <span className={`badge badge-${task.priority}`}>{task.priority}</span>
                       {overdue && <span className="badge badge-overdue">Overdue</span>}
+                      {dueToday && <span className="badge badge-today">Due today</span>}
                     </div>
 
                     {task.description && <p className="task-desc">{task.description}</p>}
 
                     <div className="task-meta">
-                      <span className={`due-text ${overdue ? 'overdue' : ''}`}>
-                        <Calendar size={14} />
+                      <span className={`due-text ${overdue ? 'overdue' : ''} ${dueToday ? 'due-today' : ''}`}>
+                        <Calendar size={13} />
                         <span>
                           {task.dueDate ? `Due ${formatLocalDateTime(task.dueDate)}` : 'No due date'}
                         </span>
@@ -346,33 +371,32 @@ export function TasksPage() {
                 <div className="task-actions">
                   <button
                     type="button"
-                    className="btn btn-ghost"
+                    className="btn btn-ghost btn-sm"
                     onClick={() => setViewingTask(task)}
                     title="View details"
                   >
-                    <Eye size={16} />
+                    <Eye size={15} />
                     <span>View</span>
                   </button>
                   <button
                     type="button"
-                    className="btn btn-ghost"
+                    className="btn btn-ghost btn-sm"
                     onClick={() => {
                       setEditingTask(task);
                       setFormOpen(true);
                     }}
                     title="Edit task"
                   >
-                    <Edit3 size={16} />
+                    <Edit3 size={15} />
                     <span>Edit</span>
                   </button>
                   <button
                     type="button"
-                    className="btn btn-ghost"
-                    style={{ color: 'var(--danger)' }}
+                    className="btn btn-ghost btn-sm btn-danger-text"
                     onClick={() => setDeletingTask(task)}
                     title="Delete task"
                   >
-                    <Trash2 size={16} />
+                    <Trash2 size={15} />
                     <span>Delete</span>
                   </button>
                 </div>

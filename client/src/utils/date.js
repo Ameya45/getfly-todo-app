@@ -43,3 +43,16 @@ export function isTaskOverdue(task, now = new Date()) {
   if (!task || task.completed || !task.dueDate) return false;
   return new Date(task.dueDate).getTime() < now.getTime();
 }
+
+export function isTaskDueToday(task, now = new Date()) {
+  if (!task || task.completed || !task.dueDate) return false;
+  const due = new Date(task.dueDate);
+  if (Number.isNaN(due.getTime())) return false;
+  if (due.getTime() < now.getTime()) return false;
+
+  return (
+    due.getFullYear() === now.getFullYear() &&
+    due.getMonth() === now.getMonth() &&
+    due.getDate() === now.getDate()
+  );
+}

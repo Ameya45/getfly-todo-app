@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { Loader2, Moon, Sun } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 
 export function RegisterPage() {
   const { register } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -44,19 +42,15 @@ export function RegisterPage() {
   return (
     <div className="auth-wrapper">
       <div className="card auth-card">
+        <div className="auth-brand">
+          <span className="brand-wordmark">
+            docket<span className="brand-dot">.</span>
+          </span>
+        </div>
+
         <div className="auth-header">
-          <div>
-            <h1 className="auth-title">Create account</h1>
-            <p className="auth-subtitle">Your private workspace for personal tasks</p>
-          </div>
-          <button
-            type="button"
-            className="btn btn-secondary btn-icon"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-          >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+          <h1 className="auth-title">Create account</h1>
+          <p className="auth-subtitle">Your private workspace for personal tasks</p>
         </div>
 
         <form className="form-stack" onSubmit={handleSubmit}>
@@ -128,7 +122,7 @@ export function RegisterPage() {
           </button>
         </form>
 
-        <p style={{ marginTop: '1rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+        <p className="auth-footer">
           Already have an account? <Link to="/login">Sign in</Link>
         </p>
       </div>
